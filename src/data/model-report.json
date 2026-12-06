@@ -1,6 +1,6 @@
 {
-  "totalTris": 383531,
-  "bytes": 1764836,
+  "totalTris": 368308,
+  "bytes": 1701388,
   "muscles": {
     "pec_major_sternal": {
       "tris": 2080,
@@ -51,8 +51,8 @@
       "srcTris": 20528
     },
     "trapezius_upper": {
-      "tris": 2970,
-      "srcTris": 13520
+      "tris": 2020,
+      "srcTris": 9192
     },
     "erector_spinae": {
       "tris": 15326,
@@ -75,8 +75,8 @@
       "srcTris": 5984
     },
     "trapezius_lower": {
-      "tris": 2020,
-      "srcTris": 9192
+      "tris": 2970,
+      "srcTris": 13520
     },
     "rhomboids": {
       "tris": 2768,
@@ -87,8 +87,8 @@
       "srcTris": 2308
     },
     "external_oblique": {
-      "tris": 13032,
-      "srcTris": 59244
+      "tris": 5877,
+      "srcTris": 26722
     },
     "gluteus_medius": {
       "tris": 2276,
@@ -143,8 +143,8 @@
       "srcTris": 7052
     },
     "internal_oblique": {
-      "tris": 12681,
-      "srcTris": 57738
+      "tris": 4613,
+      "srcTris": 21018
     },
     "transversus_abdominis": {
       "tris": 15104,

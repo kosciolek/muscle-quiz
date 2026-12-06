@@ -148,6 +148,25 @@ const boneDoc = await io.read(bonePath)
 const muscleNodes = new Map() // name -> node
 for (const n of muscleDoc.getRoot().listNodes()) if (n.getMesh()) muscleNodes.set(n.getName(), n)
 
+// The oblique meshes include their aponeuroses, which cover rectus abdominis
+// entirely. Trim the front-medial sheet so the six-pack is visible/pickable.
+const TRIM = {
+  external_oblique: { maxAbsX: 0.07, minZ: 0.02 },
+  internal_oblique: { maxAbsX: 0.07, minZ: 0.02 },
+}
+
+function trim({ positions, indices }, { maxAbsX, minZ }) {
+  const out = []
+  for (let i = 0; i < indices.length; i += 3) {
+    let cx = 0, cz = 0
+    for (let k = 0; k < 3; k++) { cx += positions[indices[i + k] * 3]; cz += positions[indices[i + k] * 3 + 2] }
+    cx /= 3; cz /= 3
+    if (Math.abs(cx) < maxAbsX && cz > minZ) continue
+    out.push(indices[i], indices[i + 1], indices[i + 2])
+  }
+  return { positions, indices: out }
+}
+
 const used = new Set()
 const groups = []
 const report = { muscles: {}, missing: [] }
@@ -162,7 +181,8 @@ for (const m of MUSCLES) {
     }
     if (found === 0) report.missing.push(`${m.id}: ${base}`)
   }
-  groups.push({ name: m.id, geo: concat(parts), ratio: 0.22, error: 0.01 })
+  const geo = TRIM[m.id] ? trim(concat(parts), TRIM[m.id]) : concat(parts)
+  groups.push({ name: m.id, geo, ratio: 0.22, error: 0.01 })
 }
 
 const CONTEXT_EXCLUDE = new RegExp(

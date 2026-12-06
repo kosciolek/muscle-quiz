@@ -171,7 +171,9 @@ export const MUSCLES: Muscle[] = [
     nick: { en: 'Upper traps', pl: 'Górny czworoboczny („kaptury”)' },
     group: 'back',
     tier: 1,
-    meshes: ['Descending part of trapezius muscle'],
+    // Z-Anatomy has the ascending/descending mesh names swapped (verified by
+    // position: its "Ascending part" mesh spans the neck, y≈1.42–1.58 m).
+    meshes: ['Ascending part of trapezius muscle'],
     exercises: ['shrug', 'farmers_walk', 'upright_row', 'deadlift'],
   },
   {
@@ -181,6 +183,7 @@ export const MUSCLES: Muscle[] = [
     nick: { en: 'Lower back', pl: 'Prostowniki grzbietu' },
     group: 'back',
     tier: 1,
+    deep: true,
     meshes: [
       'Iliocostalis lumborum muscle',
       'Iliocostalis thoracis muscle',
@@ -243,7 +246,7 @@ export const MUSCLES: Muscle[] = [
     nick: { en: 'Lower traps', pl: 'Dolny czworoboczny' },
     group: 'back',
     tier: 2,
-    meshes: ['Ascending part of trapezius muscle'],
+    meshes: ['Descending part of trapezius muscle'], // see note on trapezius_upper
     exercises: ['prone_y_raise', 'face_pull', 'pull_up'],
   },
   {

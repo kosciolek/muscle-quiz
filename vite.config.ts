@@ -48,7 +48,13 @@ export default defineConfig({
       },
     }),
   ],
-  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  resolve: {
+    alias: [
+      { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+      // One copy of three: addons import 'three', the app uses 'three/webgpu'.
+      { find: /^three$/, replacement: 'three/webgpu' },
+    ],
+  },
   assetsInclude: ['**/*.glb'],
   build: { chunkSizeWarningLimit: 1500 },
 })
