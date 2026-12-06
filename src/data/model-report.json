@@ -1,0 +1,239 @@
+{
+  "totalTris": 383531,
+  "bytes": 1764836,
+  "muscles": {
+    "pec_major_sternal": {
+      "tris": 2080,
+      "srcTris": 9460
+    },
+    "latissimus_dorsi": {
+      "tris": 9490,
+      "srcTris": 43160
+    },
+    "deltoid_lateral": {
+      "tris": 1302,
+      "srcTris": 5928
+    },
+    "deltoid_anterior": {
+      "tris": 1276,
+      "srcTris": 5804
+    },
+    "deltoid_posterior": {
+      "tris": 1926,
+      "srcTris": 8756
+    },
+    "rectus_femoris": {
+      "tris": 3640,
+      "srcTris": 16552
+    },
+    "vastus_lateralis": {
+      "tris": 4116,
+      "srcTris": 18712
+    },
+    "vastus_medialis": {
+      "tris": 2842,
+      "srcTris": 12920
+    },
+    "gluteus_maximus": {
+      "tris": 1462,
+      "srcTris": 6652
+    },
+    "biceps_femoris": {
+      "tris": 4280,
+      "srcTris": 19468
+    },
+    "biceps_brachii": {
+      "tris": 2596,
+      "srcTris": 11828
+    },
+    "triceps_brachii": {
+      "tris": 4514,
+      "srcTris": 20528
+    },
+    "trapezius_upper": {
+      "tris": 2970,
+      "srcTris": 13520
+    },
+    "erector_spinae": {
+      "tris": 15326,
+      "srcTris": 69740
+    },
+    "rectus_abdominis": {
+      "tris": 9064,
+      "srcTris": 41208
+    },
+    "gastrocnemius": {
+      "tris": 4998,
+      "srcTris": 22740
+    },
+    "pec_major_clavicular": {
+      "tris": 374,
+      "srcTris": 1700
+    },
+    "trapezius_middle": {
+      "tris": 1310,
+      "srcTris": 5984
+    },
+    "trapezius_lower": {
+      "tris": 2020,
+      "srcTris": 9192
+    },
+    "rhomboids": {
+      "tris": 2768,
+      "srcTris": 12588
+    },
+    "teres_major": {
+      "tris": 502,
+      "srcTris": 2308
+    },
+    "external_oblique": {
+      "tris": 13032,
+      "srcTris": 59244
+    },
+    "gluteus_medius": {
+      "tris": 2276,
+      "srcTris": 10352
+    },
+    "semitendinosus": {
+      "tris": 1894,
+      "srcTris": 8632
+    },
+    "semimembranosus": {
+      "tris": 3268,
+      "srcTris": 14884
+    },
+    "soleus": {
+      "tris": 2974,
+      "srcTris": 13548
+    },
+    "brachialis": {
+      "tris": 1530,
+      "srcTris": 6956
+    },
+    "brachioradialis": {
+      "tris": 3216,
+      "srcTris": 14624
+    },
+    "serratus_anterior": {
+      "tris": 11100,
+      "srcTris": 50480
+    },
+    "infraspinatus": {
+      "tris": 1392,
+      "srcTris": 6332
+    },
+    "adductor_magnus": {
+      "tris": 4018,
+      "srcTris": 18280
+    },
+    "adductor_longus": {
+      "tris": 1630,
+      "srcTris": 7428
+    },
+    "iliopsoas": {
+      "tris": 4322,
+      "srcTris": 19656
+    },
+    "vastus_intermedius": {
+      "tris": 2710,
+      "srcTris": 12328
+    },
+    "tibialis_anterior": {
+      "tris": 1548,
+      "srcTris": 7052
+    },
+    "internal_oblique": {
+      "tris": 12681,
+      "srcTris": 57738
+    },
+    "transversus_abdominis": {
+      "tris": 15104,
+      "srcTris": 68656
+    },
+    "gluteus_minimus": {
+      "tris": 2742,
+      "srcTris": 12500
+    },
+    "tensor_fasciae_latae": {
+      "tris": 818,
+      "srcTris": 3724
+    },
+    "piriformis": {
+      "tris": 656,
+      "srcTris": 3000
+    },
+    "supraspinatus": {
+      "tris": 626,
+      "srcTris": 2860
+    },
+    "teres_minor": {
+      "tris": 668,
+      "srcTris": 3044
+    },
+    "subscapularis": {
+      "tris": 1294,
+      "srcTris": 5908
+    },
+    "pec_minor": {
+      "tris": 1814,
+      "srcTris": 8284
+    },
+    "adductor_brevis": {
+      "tris": 938,
+      "srcTris": 4264
+    },
+    "gracilis": {
+      "tris": 2112,
+      "srcTris": 9624
+    },
+    "pectineus": {
+      "tris": 858,
+      "srcTris": 3904
+    },
+    "sartorius": {
+      "tris": 2178,
+      "srcTris": 9932
+    },
+    "fibularis": {
+      "tris": 3928,
+      "srcTris": 17936
+    },
+    "wrist_flexors": {
+      "tris": 11200,
+      "srcTris": 50984
+    },
+    "wrist_extensors": {
+      "tris": 6440,
+      "srcTris": 29340
+    },
+    "coracobrachialis": {
+      "tris": 510,
+      "srcTris": 2320
+    },
+    "levator_scapulae": {
+      "tris": 1356,
+      "srcTris": 6164
+    },
+    "quadratus_lumborum": {
+      "tris": 1246,
+      "srcTris": 5664
+    },
+    "sternocleidomastoid": {
+      "tris": 2178,
+      "srcTris": 9904
+    },
+    "splenius": {
+      "tris": 4212,
+      "srcTris": 19152
+    },
+    "__context": {
+      "tris": 87282,
+      "srcTris": 583028
+    },
+    "__bones": {
+      "tris": 88924,
+      "srcTris": 593205
+    }
+  },
+  "missing": []
+}
