@@ -4,7 +4,7 @@ Learn the gym-relevant muscles with spaced repetition (FSRS) on an interactive 3
 Mobile-first PWA, Polish + English, works offline. Progress lives in `localStorage`.
 
 - **Session** — muscles are shown highlighted on the 3D model, most important first
-  (array order in `src/data/muscles.ts`). Reveal → name, Latin, nickname, top exercises →
+  (by `tier` in `src/data/muscles.ts`, shuffled within a tier). Reveal → name, Latin, nickname, top exercises →
   rate Again / Hard / Good / Easy ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)).
 - **Atlas** — free orbit; tap any muscle or search to see its name and exercises.
 - Rendering: three.js `WebGPURenderer` (WebGPU, automatic WebGL 2 fallback; force with `?webgl`).

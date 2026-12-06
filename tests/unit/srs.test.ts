@@ -1,47 +1,51 @@
 import { describe, expect, it } from 'vitest'
-import { MUSCLES, MUSCLE_RANK } from '@/data/muscles'
-import { advanceQueue, buildQueue, dueIds, newRemainingToday, previewIntervals, rate, Rating } from '@/lib/srs'
+import { MUSCLES, MUSCLE_BY_ID } from '@/data/muscles'
+import { advanceQueue, buildQueue, dueIds, previewIntervals, rate, Rating } from '@/lib/srs'
 import { defaultData, type AppData } from '@/lib/storage'
 
 const now = new Date('2026-03-10T10:00:00')
 const fresh = (): AppData => defaultData('en')
 
 describe('buildQueue', () => {
-  it('introduces new muscles in importance order up to the daily limit', () => {
-    const d = fresh()
-    const q = buildQueue(d, now)
-    expect(q).toEqual(MUSCLES.slice(0, d.settings.newPerDay).map((m) => m.id))
+  const tierOf = (id: string) => MUSCLE_BY_ID[id].tier
+
+  it('includes every unseen muscle, ordered by tier', () => {
+    const q = buildQueue(fresh(), now)
+    expect([...q].sort()).toEqual(MUSCLES.map((m) => m.id).sort())
+    const tiers = q.map(tierOf)
+    expect([...tiers].sort()).toEqual(tiers)
   })
 
-  it('supports extra new cards beyond the limit', () => {
-    const d = fresh()
-    expect(buildQueue(d, now, 5)).toHaveLength(d.settings.newPerDay + 5)
+  it('shuffles within a tier', () => {
+    const a = buildQueue(fresh(), now, mulberry(1))
+    const b = buildQueue(fresh(), now, mulberry(2))
+    expect(a).not.toEqual(b)
+    expect(a.map(tierOf)).toEqual(b.map(tierOf))
   })
 
-  it('merges due reviews and new cards sorted by importance', () => {
+  it('merges due reviews with new muscles by tier and skips not-yet-due ones', () => {
     let d = fresh()
-    // learn a low-priority muscle long ago so it is due now
-    const lowId = MUSCLES[MUSCLES.length - 1].id
-    d = rate(d, lowId, Rating.Easy, new Date('2026-01-01T10:00:00')).data
+    const low = MUSCLES.find((m) => m.tier === 3)!.id
+    const top = MUSCLES.find((m) => m.tier === 1)!.id
+    d = rate(d, low, Rating.Easy, new Date('2026-01-01T10:00:00')).data // due long ago
+    d = rate(d, top, Rating.Easy, now).data // scheduled days ahead
     const q = buildQueue(d, now)
-    expect(q).toContain(lowId)
-    const ranks = q.map((id) => MUSCLE_RANK[id])
-    expect([...ranks].sort((a, b) => a - b)).toEqual(ranks)
-    expect(q[q.length - 1]).toBe(lowId)
-  })
-
-  it('counts introduced muscles against today’s new limit', () => {
-    let d = fresh()
-    d = rate(d, MUSCLES[0].id, Rating.Good, now).data
-    d = rate(d, MUSCLES[1].id, Rating.Good, now).data
-    expect(newRemainingToday(d, now)).toBe(d.settings.newPerDay - 2)
-    // re-rating a non-new card does not count again
-    d = rate(d, MUSCLES[0].id, Rating.Good, now).data
-    expect(newRemainingToday(d, now)).toBe(d.settings.newPerDay - 2)
-    // next day the allowance resets
-    expect(newRemainingToday(d, new Date('2026-03-11T10:00:00'))).toBe(d.settings.newPerDay)
+    expect(q).toContain(low)
+    expect(q).not.toContain(top)
+    expect(tierOf(q[q.length - 1])).toBe(3)
+    const tiers = q.map(tierOf)
+    expect([...tiers].sort()).toEqual(tiers)
   })
 })
+
+function mulberry(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 
 describe('rate', () => {
   it('schedules Easy further out than Good, Good further than Hard, Hard further than Again', () => {

@@ -1,5 +1,5 @@
 import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card, type Grade } from 'ts-fsrs'
-import { MUSCLES, MUSCLE_RANK } from '@/data/muscles'
+import { MUSCLES, MUSCLE_BY_ID } from '@/data/muscles'
 import { fromStored, localDay, toStored, type AppData } from './storage'
 
 export { Rating, State }
@@ -22,34 +22,25 @@ export function isNew(data: AppData, id: string) {
   return !s || s.state === State.New
 }
 
-export function newIntroducedToday(data: AppData, now = new Date()) {
-  return data.introduced[localDay(now)] ?? 0
-}
-
-export function newRemainingToday(data: AppData, now = new Date()) {
-  return Math.max(0, data.settings.newPerDay - newIntroducedToday(data, now))
-}
-
 export function dueIds(data: AppData, now = new Date()): string[] {
   return MUSCLES.filter((m) => !isNew(data, m.id) && new Date(data.cards[m.id].due) <= now).map((m) => m.id)
 }
 
-/** New muscle ids in importance order. */
+/** Muscle ids never reviewed yet. */
 export function newIds(data: AppData): string[] {
   return MUSCLES.filter((m) => isNew(data, m.id)).map((m) => m.id)
 }
 
 /**
- * Builds a session queue. Everything is sorted by importance rank (the
- * MUSCLES array order) so the most important muscles always come first,
- * whether they are reviews or new cards.
- *
- * `extraNew` lets the user ask for more new muscles beyond the daily limit.
+ * Builds a session queue: every due review and every unseen muscle, ordered by
+ * priority tier (essential → important → good to know). Within a tier the
+ * order is shuffled, so the user can stop at any point and will always have
+ * covered the most important muscles first.
  */
-export function buildQueue(data: AppData, now = new Date(), extraNew = 0): string[] {
-  const due = dueIds(data, now)
-  const fresh = newIds(data).slice(0, newRemainingToday(data, now) + extraNew)
-  return [...due, ...fresh].sort((a, b) => MUSCLE_RANK[a] - MUSCLE_RANK[b])
+export function buildQueue(data: AppData, now = new Date(), random: () => number = Math.random): string[] {
+  const ids = [...dueIds(data, now), ...newIds(data)]
+  const key = new Map(ids.map((id) => [id, random()]))
+  return ids.sort((a, b) => MUSCLE_BY_ID[a].tier - MUSCLE_BY_ID[b].tier || key.get(a)! - key.get(b)!)
 }
 
 export function previewIntervals(data: AppData, id: string, now = new Date()): Record<Grade, number> {
@@ -59,7 +50,6 @@ export function previewIntervals(data: AppData, id: string, now = new Date()): R
 
 /** Pure: returns the updated data and the new card. */
 export function rate(data: AppData, id: string, grade: Grade, now = new Date()): { data: AppData; card: Card } {
-  const wasNew = isNew(data, id)
   const { card } = scheduler.next(getCard(data, id), now, grade)
   const day = localDay(now)
   return {
@@ -68,7 +58,6 @@ export function rate(data: AppData, id: string, grade: Grade, now = new Date()):
       ...data,
       cards: { ...data.cards, [id]: toStored(card) },
       history: { ...data.history, [day]: (data.history[day] ?? 0) + 1 },
-      introduced: wasNew ? { ...data.introduced, [day]: (data.introduced[day] ?? 0) + 1 } : data.introduced,
     },
   }
 }

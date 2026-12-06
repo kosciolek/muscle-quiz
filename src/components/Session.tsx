@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Crosshair, PartyPopper, ScanEye, Sparkles, X } from 'lucide-react'
+import { Crosshair, PartyPopper, ScanEye, X } from 'lucide-react'
 import { MUSCLE_BY_ID } from '@/data/muscles'
 import { formatInterval } from '@/lib/i18n'
-import { advanceQueue, buildQueue, GRADES, isNew, newIds, previewIntervals, rate, Rating, type Grade } from '@/lib/srs'
+import { advanceQueue, buildQueue, GRADES, isNew, previewIntervals, rate, Rating, type Grade } from '@/lib/srs'
 import { cn } from '@/lib/utils'
 import { getData, setData, useData, useT } from '@/state/store'
 import { Button } from '@/components/ui/button'
@@ -18,12 +18,12 @@ const GRADE_STYLE: Record<Grade, string> = {
   [Rating.Easy]: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/30 hover:bg-sky-500/20',
 }
 
-export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit: () => void; onMore: () => void }) {
+export function Session({ onExit }: { onExit: () => void }) {
   const t = useT()
   const data = useData()
   const lang = data.settings.lang
   const { viewer, ready } = useViewer()
-  const [queue, setQueue] = useState<string[]>(() => buildQueue(getData(), new Date(), extraNew))
+  const [queue, setQueue] = useState<string[]>(() => buildQueue(getData()))
   const [total] = useState(() => queue.length)
   const [done, setDone] = useState(0)
   // Reveal time doubles as the scheduling timestamp, so the fuzzed interval
@@ -136,12 +136,7 @@ export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit
                 {t.reviewed}: <span className="font-semibold tabular-nums">{done}</span>
               </p>
               <div className="flex gap-2">
-                {newIds(data).length > 0 && (
-                  <Button variant="outline" className="h-12 flex-1" onClick={onMore}>
-                    <Sparkles /> {t.continueLearning}
-                  </Button>
-                )}
-                <Button className="h-12 flex-1" onClick={onExit}>
+                <Button className="h-12 flex-1" onClick={onExit} data-testid="done-home">
                   {t.backHome}
                 </Button>
               </div>

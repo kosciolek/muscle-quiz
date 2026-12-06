@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MUSCLES } from '@/data/muscles'
 import { rate, Rating, getCard } from '@/lib/srs'
-import { defaultData, loadData, saveData, STORAGE_KEY, streak } from '@/lib/storage'
+import { defaultData, loadData, saveData, STORAGE_KEY } from '@/lib/storage'
 
 function memStorage() {
   const m = new Map<string, string>()
@@ -30,22 +30,8 @@ describe('storage', () => {
   it('fills in new settings keys for old saves', () => {
     const s = memStorage()
     const d = defaultData('en') as unknown as Record<string, unknown>
-    s.setItem(STORAGE_KEY, JSON.stringify({ ...d, settings: { lang: 'pl' }, introduced: undefined }))
+    s.setItem(STORAGE_KEY, JSON.stringify({ ...d, settings: { lang: 'pl', newPerDay: 6 } }))
     const loaded = loadData('en', s)
-    expect(loaded.settings).toEqual({ lang: 'pl', theme: 'dark', newPerDay: 6 })
-    expect(loaded.introduced).toEqual({})
-  })
-})
-
-describe('streak', () => {
-  const now = new Date('2026-03-10T12:00:00')
-  it('counts consecutive days including today', () => {
-    expect(streak({ '2026-03-10': 3, '2026-03-09': 1, '2026-03-08': 2, '2026-03-06': 1 }, now)).toBe(3)
-  })
-  it('still counts when today is not trained yet', () => {
-    expect(streak({ '2026-03-09': 1, '2026-03-08': 2 }, now)).toBe(2)
-  })
-  it('is zero after a missed day', () => {
-    expect(streak({ '2026-03-07': 1 }, now)).toBe(0)
+    expect(loaded.settings).toEqual({ lang: 'pl', theme: 'dark' })
   })
 })

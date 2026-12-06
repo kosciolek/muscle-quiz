@@ -1,7 +1,7 @@
 // Single source of truth for quizzed muscles.
-// ARRAY ORDER = IMPORTANCE ORDER. New cards are introduced in this order and
-// due reviews are presented in this order, so if a session is abandoned midway
-// the most important muscles have already been covered.
+// `tier` is the priority: a session presents every due + unseen muscle,
+// tier 1 first, then 2, then 3 (shuffled within a tier), so if a session is
+// abandoned midway the most important muscles have already been covered.
 //
 // `meshes` are Z-Anatomy mesh base names (without the `.l` / `.r` suffix).
 // The model build script (scripts/model/build.mjs) merges left+right meshes of
@@ -639,4 +639,3 @@ export const MUSCLES: Muscle[] = [
 ]
 
 export const MUSCLE_BY_ID: Record<string, Muscle> = Object.fromEntries(MUSCLES.map((m) => [m.id, m]))
-export const MUSCLE_RANK: Record<string, number> = Object.fromEntries(MUSCLES.map((m, i) => [m.id, i]))

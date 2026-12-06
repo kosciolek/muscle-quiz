@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Download, Minus, Plus, Trash2, Upload } from 'lucide-react'
+import { Download, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { isAppData, localDay, normalizeData } from '@/lib/storage'
 import { cn } from '@/lib/utils'
@@ -109,31 +109,6 @@ export function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   { value: 'light', label: t.light },
                 ]}
               />
-            </Row>
-            <Row label={t.newPerDay}>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="icon-lg"
-                  className="rounded-full"
-                  aria-label={`${t.newPerDay} −1`}
-                  onClick={() => update({ newPerDay: Math.max(1, settings.newPerDay - 1) })}
-                >
-                  <Minus />
-                </Button>
-                <span className="w-6 text-center font-semibold tabular-nums" data-testid="new-per-day">
-                  {settings.newPerDay}
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon-lg"
-                  className="rounded-full"
-                  aria-label={`${t.newPerDay} +1`}
-                  onClick={() => update({ newPerDay: Math.min(30, settings.newPerDay + 1) })}
-                >
-                  <Plus />
-                </Button>
-              </div>
             </Row>
 
             <Separator />

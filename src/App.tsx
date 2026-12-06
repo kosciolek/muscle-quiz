@@ -7,7 +7,7 @@ import { SettingsSheet } from '@/components/SettingsSheet'
 import { ViewerHost } from '@/components/ViewerHost'
 import { useData } from '@/state/store'
 
-type Screen = { name: 'home' } | { name: 'session'; extraNew: number; key: number } | { name: 'map' }
+type Screen = { name: 'home' } | { name: 'session'; key: number } | { name: 'map' }
 
 export default function App() {
   const { settings } = useData()
@@ -21,13 +21,13 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.theme === 'dark' ? '#141011' : '#faf8f5')
   }, [settings.theme, settings.lang])
 
-  const start = (extraNew: number) => setScreen({ name: 'session', extraNew, key: Date.now() })
+  const start = () => setScreen({ name: 'session', key: Date.now() })
 
   return (
     <ViewerHost>
       {screen.name === 'home' && <Home onStart={start} onMap={() => setScreen({ name: 'map' })} onSettings={() => setSettingsOpen(true)} />}
       {screen.name === 'session' && (
-        <Session key={screen.key} extraNew={screen.extraNew} onExit={() => setScreen({ name: 'home' })} onMore={() => start(5)} />
+        <Session key={screen.key} onExit={() => setScreen({ name: 'home' })} />
       )}
       {screen.name === 'map' && <MapScreen onExit={() => setScreen({ name: 'home' })} />}
       <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
