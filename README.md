@@ -1,32 +1,41 @@
-# React + TypeScript + Vite
+# Muscle Quiz
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Learn the gym-relevant muscles with spaced repetition (FSRS) on an interactive 3D body.
+Mobile-first PWA, Polish + English, works offline. Progress lives in `localStorage`.
 
-Currently, two official plugins are available:
+- **Session** — muscles are shown highlighted on the 3D model, most important first
+  (array order in `src/data/muscles.ts`). Reveal → name, Latin, nickname, top exercises →
+  rate Again / Hard / Good / Easy ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)).
+- **Atlas** — free orbit; tap any muscle or search to see its name and exercises.
+- Rendering: three.js `WebGPURenderer` (WebGPU, automatic WebGL 2 fallback; force with `?webgl`).
+- The model (~1.6 MB, meshopt-compressed) is cached by the service worker after first load.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Develop
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+pnpm install
+pnpm dev            # http://localhost:5173/muscle-quiz/
+pnpm test           # unit tests (Vitest)
+pnpm e2e            # e2e tests (Playwright, own browser, port 47615)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Data
+
+- `src/data/muscles.ts` — muscles (order = importance), names, mesh mapping, exercises
+- `src/data/exercises.ts` — exercise names (PL/EN)
+- `src/data/views.ts` — camera angle per muscle
+- `src/assets/exercises/<exercise_id>.svg` — optional icons, style guide in `docs/icon-prompt.md`
+
+## Rebuilding the 3D model
+
+See the header of `scripts/model/build.mjs` (Z-Anatomy FBX → FBX2glTF → build script).
+QA helper: `node scripts/contact-sheet.mjs http://localhost:5173/muscle-quiz/ sheet.png`
+renders the camera framing of every muscle.
+
+## Deploy
+
+Pushing to `main` runs `.github/workflows/deploy.yml` (tests → build → GitHub Pages).
+
+## License
+
+Code MIT. 3D model CC BY-SA 4.0 (Z-Anatomy / BodyParts3D) — see `ATTRIBUTION.md`.
