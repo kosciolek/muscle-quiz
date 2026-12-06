@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useReducer, type ReactNode } from 'react'
+import { applyPendingUpdate, leaveHome } from '@/lib/pwa'
 import { BookOpen, Flame, Play, Settings2, Sparkles } from 'lucide-react'
 import { MUSCLES } from '@/data/muscles'
 import { buildQueue, dueIds, learnedCount, newIds, newRemainingToday } from '@/lib/srs'
@@ -10,7 +11,7 @@ import { IconButton } from './IconButton'
 
 function Stat({ label, value, accent, testId }: { label: string; value: ReactNode; accent?: boolean; testId?: string }) {
   return (
-    <div className="glass flex flex-col rounded-2xl border px-3 py-2.5">
+    <div className="tile flex flex-col rounded-2xl border px-3 py-2.5">
       <span className={accent ? 'text-2xl font-semibold text-primary tabular-nums' : 'text-2xl font-semibold tabular-nums'} data-testid={testId}>
         {value}
       </span>
@@ -31,6 +32,22 @@ export function Home({
   const t = useT()
   const data = useData()
   const { viewer, ready } = useViewer()
+  const [, refresh] = useReducer((x: number) => x + 1, 0)
+
+  // Due counts depend on the clock: recompute when the app is resumed and every minute.
+  useEffect(() => {
+    applyPendingUpdate() // safe moment to activate a new app version
+    const onVis = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('focus', refresh)
+    const iv = setInterval(refresh, 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('focus', refresh)
+      clearInterval(iv)
+      leaveHome()
+    }
+  }, [])
 
   useEffect(() => {
     if (!viewer || !ready) return

@@ -42,6 +42,7 @@ test('quiz flow: important muscles first, rating, persistence', async ({ page })
   await expect(page.getByTestId('muscle-name')).toHaveText('Pectoralis major – sternocostal head')
   await expect(page.getByTestId('exercise')).toHaveCount(4)
   await expect(page.getByTestId('exercise').first()).toContainText('bench press')
+  await expect(page.getByTestId('exercise').first().locator('[style*="mask"]')).toHaveCount(1) // icon
 
   // Refocus + x-ray buttons work without errors
   await page.getByTestId('refocus').click()
@@ -119,9 +120,11 @@ test('model is cached and the app works offline', async ({ page, context }) => {
   await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 30_000 })
   await page.reload()
   await expect(page.getByTestId('viewer')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 })
+  // the model is in the Workbox precache (or the runtime 'models' cache as fallback)
   const cached = await page.evaluate(async () => {
-    const c = await caches.open('models')
-    return (await c.keys()).map((r) => r.url)
+    const urls: string[] = []
+    for (const name of await caches.keys()) urls.push(...(await (await caches.open(name)).keys()).map((r) => r.url))
+    return urls
   })
   expect(cached.some((u) => u.endsWith('.glb'))).toBe(true)
 

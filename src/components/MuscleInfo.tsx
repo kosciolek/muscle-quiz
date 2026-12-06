@@ -56,7 +56,7 @@ export function ExerciseList({ muscle }: { muscle: Muscle }) {
                   <span
                     aria-hidden
                     className="size-9 bg-current"
-                    style={{ mask: `url(${icon}) center / contain no-repeat`, WebkitMask: `url(${icon}) center / contain no-repeat` }}
+                    style={{ mask: `url("${icon}") center / contain no-repeat`, WebkitMask: `url("${icon}") center / contain no-repeat` }}
                   />
                 ) : (
                   <Dumbbell className="size-5 text-muted-foreground" />

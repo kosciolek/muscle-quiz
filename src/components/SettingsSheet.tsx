@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Download, Minus, Plus, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
-import { isAppData, localDay } from '@/lib/storage'
+import { isAppData, localDay, normalizeData } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { getData, resetData, setData, useData, useT } from '@/state/store'
 import { Button } from '@/components/ui/button'
@@ -73,7 +73,7 @@ export function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
     try {
       const parsed = JSON.parse(await file.text())
       if (!isAppData(parsed)) throw new Error('invalid')
-      setData({ ...parsed, introduced: parsed.introduced ?? {} })
+      setData(normalizeData(parsed, getData().settings.lang))
       toast.success(t.importOk)
     } catch {
       toast.error(t.importFail)
@@ -116,7 +116,7 @@ export function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   variant="outline"
                   size="icon-lg"
                   className="rounded-full"
-                  aria-label="−"
+                  aria-label={`${t.newPerDay} −1`}
                   onClick={() => update({ newPerDay: Math.max(1, settings.newPerDay - 1) })}
                 >
                   <Minus />
@@ -128,7 +128,7 @@ export function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   variant="outline"
                   size="icon-lg"
                   className="rounded-full"
-                  aria-label="+"
+                  aria-label={`${t.newPerDay} +1`}
                   onClick={() => update({ newPerDay: Math.min(30, settings.newPerDay + 1) })}
                 >
                   <Plus />

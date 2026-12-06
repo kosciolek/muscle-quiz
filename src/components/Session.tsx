@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Crosshair, PartyPopper, ScanEye, Sparkles, X } from 'lucide-react'
 import { MUSCLE_BY_ID } from '@/data/muscles'
 import { formatInterval } from '@/lib/i18n'
-import { advanceQueue, buildQueue, GRADES, isNew, previewIntervals, rate, Rating, type Grade } from '@/lib/srs'
+import { advanceQueue, buildQueue, GRADES, isNew, newIds, previewIntervals, rate, Rating, type Grade } from '@/lib/srs'
 import { cn } from '@/lib/utils'
 import { getData, setData, useData, useT } from '@/state/store'
 import { Button } from '@/components/ui/button'
@@ -26,7 +26,10 @@ export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit
   const [queue, setQueue] = useState<string[]>(() => buildQueue(getData(), new Date(), extraNew))
   const [total] = useState(() => queue.length)
   const [done, setDone] = useState(0)
-  const [revealed, setRevealed] = useState(false)
+  // Reveal time doubles as the scheduling timestamp, so the fuzzed interval
+  // shown on a grade button is exactly the one that gets applied.
+  const [revealedAt, setRevealedAt] = useState<Date | null>(null)
+  const revealed = revealedAt !== null
   const [xray, setXray] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const id = queue[0]
@@ -63,16 +66,16 @@ export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit
     }
   }, [viewer])
 
-  const intervals = useMemo(() => (id && revealed ? previewIntervals(data, id) : null), [data, id, revealed])
+  const intervals = useMemo(() => (id && revealedAt ? previewIntervals(data, id, revealedAt) : null), [data, id, revealedAt])
 
   const answer = (grade: Grade) => {
     if (!id) return
-    const now = new Date()
+    const now = revealedAt ?? new Date()
     const res = rate(getData(), id, grade, now)
     setData(res.data)
     setQueue((q) => advanceQueue(q, id, res.card, now))
     setDone((d) => d + 1)
-    setRevealed(false)
+    setRevealedAt(null)
   }
 
   // Keyboard: space/enter reveals, 1–4 rate (handy on desktop).
@@ -81,7 +84,7 @@ export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit
       if (!id) return
       if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault()
-        setRevealed(true)
+        setRevealedAt(new Date())
       } else if (revealed && ['1', '2', '3', '4'].includes(e.key)) {
         answer(GRADES[Number(e.key) - 1])
       }
@@ -107,7 +110,7 @@ export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit
 
       {/* Floating tools */}
       {muscle && (
-        <div className="pointer-events-auto absolute top-20 right-3 flex flex-col gap-2">
+        <div className="pointer-events-auto top-tools absolute right-3 flex flex-col gap-2">
           <IconButton label={t.refocus} onClick={() => viewer?.refocus()} data-testid="refocus">
             <Crosshair />
           </IconButton>
@@ -133,9 +136,11 @@ export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit
                 {t.reviewed}: <span className="font-semibold tabular-nums">{done}</span>
               </p>
               <div className="flex gap-2">
-                <Button variant="outline" className="h-12 flex-1" onClick={onMore}>
-                  <Sparkles /> {t.continueLearning}
-                </Button>
+                {newIds(data).length > 0 && (
+                  <Button variant="outline" className="h-12 flex-1" onClick={onMore}>
+                    <Sparkles /> {t.continueLearning}
+                  </Button>
+                )}
                 <Button className="h-12 flex-1" onClick={onExit}>
                   {t.backHome}
                 </Button>
@@ -149,7 +154,7 @@ export function Session({ extraNew, onExit, onMore }: { extraNew: number; onExit
                   <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">{t.newBadge}</span>
                 )}
               </div>
-              <Button className="h-14 w-full text-base" onClick={() => setRevealed(true)} data-testid="reveal">
+              <Button className="h-14 w-full text-base" onClick={() => setRevealedAt(new Date())} data-testid="reveal">
                 {t.showAnswer}
               </Button>
             </div>

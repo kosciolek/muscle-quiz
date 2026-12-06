@@ -146,6 +146,10 @@ body {
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
 }
+.tile {
+  background: color-mix(in oklch, var(--card) 88%, transparent);
+}
+.top-tools { top: calc(max(env(safe-area-inset-top), 0.75rem) + 3.75rem); }
 .pt-safe { padding-top: max(env(safe-area-inset-top), 0.75rem); }
 .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

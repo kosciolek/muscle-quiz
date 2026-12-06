@@ -245,6 +245,11 @@ for (const g of groups) {
   report.muscles[g.name] = { tris, srcTris: g.geo.indices.length / 3 }
 }
 
+if (report.missing.length) {
+  console.error('MISSING meshes (nothing written):\n  ' + report.missing.join('\n  '))
+  process.exit(2)
+}
+
 await doc.transform(prune(), dedup(), quantize({ quantizePosition: 14, quantizeNormal: 8 }), meshopt({ encoder: MeshoptEncoder, level: 'high' }))
 doc.createExtension(KHRMeshQuantization).setRequired(true)
 doc.createExtension(EXTMeshoptCompression).setRequired(true)
@@ -255,7 +260,3 @@ writeFileSync(OUT, bytes)
 writeFileSync(REPORT, JSON.stringify({ totalTris, bytes: bytes.byteLength, ...report }, null, 2) + '\n')
 
 console.log(`wrote ${OUT}: ${(bytes.byteLength / 1024 / 1024).toFixed(2)} MB, ${totalTris} tris`)
-if (report.missing.length) {
-  console.error('MISSING meshes:\n  ' + report.missing.join('\n  '))
-  process.exit(2)
-}

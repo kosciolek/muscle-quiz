@@ -55,6 +55,10 @@ export class Viewer {
   private idleSpin = false
   private pickHandler?: (id: string | null) => void
   private disposed = false
+  private focusedId: string | null = null
+  private userMoved = false
+  private lastTick = 0
+  private lastRender = 0
 
   private container: HTMLElement
 
@@ -75,9 +79,18 @@ export class Viewer {
       if (forceWebGL) throw e
       // WebGPU adapter/device unavailable → fall back to WebGL 2 on a fresh canvas.
       console.warn('WebGPU init failed, falling back to WebGL', e)
+      try {
+        this.renderer?.dispose()
+      } catch {
+        // ignore
+      }
       this.replaceCanvas()
       forceWebGL = true
       await this.createRenderer(true)
+    }
+    if (this.disposed) {
+      this.renderer.dispose()
+      return 'webgl'
     }
     // three exposes the active backend; WebGPUBackend has `isWebGPUBackend`
     const b = (this.renderer as unknown as { backend: { isWebGPUBackend?: boolean } }).backend
@@ -98,6 +111,7 @@ export class Viewer {
     this.controls.addEventListener('start', () => {
       this.tween = undefined
       this.idleSpin = false
+      this.userMoved = true
     })
     this.controls.addEventListener('change', () => (this.dirty = true))
 
@@ -171,6 +185,9 @@ export class Viewer {
     if (Math.abs(px - this.bottomInset) < 1) return
     this.bottomInset = px
     this.resize()
+    // Re-frame the focused muscle for the new visible area, unless the user
+    // has taken over the camera since.
+    if (this.focusedId && !this.userMoved) this.focus(this.focusedId)
   }
 
   focus(id: string, { instant = false } = {}) {
@@ -182,11 +199,22 @@ export class Viewer {
     const az = THREE.MathUtils.degToRad(hint.az)
     const el = THREE.MathUtils.degToRad(hint.el ?? 0)
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el))
-    const fov = THREE.MathUtils.degToRad(this.camera.fov)
-    const aspect = Math.min(1, this.visibleAspect())
-    const fit = sphere.radius / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * aspect)) / 2)
-    const dist = THREE.MathUtils.clamp(fit * 1.15 * (hint.zoom ?? 1), 0.45, 3.2)
+    const w = this.container.clientWidth || 1
+    const h = this.container.clientHeight || 1
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2)
+    // Half-angle tangents of the part of the view that is not covered by the panel.
+    const tanH = (tanHalf * w) / h
+    const tanV = (tanHalf * Math.max(1, h - this.bottomInset)) / h
+    const fit = sphere.radius / Math.sin(Math.atan(Math.min(tanH, tanV)))
+    const dist = THREE.MathUtils.clamp(fit * 1.1 * (hint.zoom ?? 1), 0.4, 3.2)
+    this.focusedId = id
+    this.userMoved = false
     this.goTo({ target: sphere.center.clone(), position: sphere.center.clone().addScaledVector(dir, dist) }, instant)
+  }
+
+  /** Forget the auto-framed muscle (e.g. after the user picks something by tapping). */
+  clearFocus() {
+    this.focusedId = null
   }
 
   refocus() {
@@ -194,6 +222,7 @@ export class Viewer {
   }
 
   resetView(instant = false) {
+    this.focusedId = null
     this.goTo({ target: new THREE.Vector3(0, 0.92, 0), position: new THREE.Vector3(0, 1.05, 3.7) }, instant)
   }
 
@@ -227,12 +256,6 @@ export class Viewer {
     next.className = this.canvas.className
     this.canvas.replaceWith(next)
     this.canvas = next
-  }
-
-  private visibleAspect() {
-    const w = this.container.clientWidth || 1
-    const h = Math.max(1, (this.container.clientHeight || 1) - this.bottomInset)
-    return w / h
   }
 
   private goTo(f: Focus, instant: boolean) {
@@ -310,6 +333,8 @@ export class Viewer {
   }
 
   private tick(now: number) {
+    const dt = Math.min(0.1, this.lastTick ? (now - this.lastTick) / 1000 : 0)
+    this.lastTick = now
     if (this.tween) {
       const { from, to, start, dur } = this.tween
       const t = Math.min(1, (now - start) / dur)
@@ -319,15 +344,23 @@ export class Viewer {
       if (t >= 1) this.tween = undefined
       this.dirty = true
     }
+    let idleOnly = false
     if (this.idleSpin && !this.tween) {
+      idleOnly = true
       // slow orbit around the vertical axis
       const off = this.camera.position.clone().sub(this.controls.target)
-      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.0025)
+      off.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.12 * dt) // ~0.12 rad/s
       this.camera.position.copy(this.controls.target).add(off)
       this.dirty = true
     }
-    if (this.controls.update()) this.dirty = true
+    if (this.controls.update()) {
+      idleOnly = false
+      this.dirty = true
+    }
     if (this.dirty) {
+      // the idle turntable does not need 60–120 fps: cap it at ~30 to save battery
+      if (idleOnly && now - this.lastRender < 33) return
+      this.lastRender = now
       this.dirty = false
       this.renderer.render(this.scene, this.camera)
     }
@@ -355,7 +388,11 @@ export class Viewer {
         if (this.context) targets.push(this.context)
         if (this.bones) targets.push(this.bones)
       }
-      const hit = ray.intersectObjects(targets, false)[0]
+      const hits = ray.intersectObjects(targets, false)
+      // In x-ray mode the ghosted muscles in front are see-through: prefer the
+      // highlighted (visible) muscle if the ray passes through it.
+      const highlighted = this.highlightId ? this.muscles.get(this.highlightId) : undefined
+      const hit = (ghosted && hits.find((h) => h.object === highlighted)) || hits[0]
       const name = hit?.object.name || hit?.object.parent?.name
       this.pickHandler(name && this.muscles.has(name) ? name : null)
     })

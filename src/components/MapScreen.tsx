@@ -31,7 +31,10 @@ export function MapScreen({ onExit }: { onExit: () => void }) {
     viewer.setIdleSpin(false)
     viewer.setHighlight(null)
     viewer.resetView()
-    viewer.onPick((id) => setSelected(id))
+    viewer.onPick((id) => {
+      viewer.clearFocus() // don't fly back to a muscle picked earlier from the list
+      setSelected(id)
+    })
     return () => {
       viewer.onPick(() => {})
       viewer.setHighlight(null)
@@ -94,7 +97,7 @@ export function MapScreen({ onExit }: { onExit: () => void }) {
         </IconButton>
       </div>
 
-      <div className="pointer-events-auto absolute top-20 right-3 flex flex-col gap-2">
+      <div className="pointer-events-auto top-tools absolute right-3 flex flex-col gap-2">
         {muscle && (
           <IconButton label={t.refocus} onClick={() => viewer?.focus(muscle.id)} data-testid="refocus">
             <Crosshair />

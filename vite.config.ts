@@ -13,7 +13,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Muscle Quiz',
@@ -30,9 +30,13 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // App shell + icons precached; the 3D model is cached on first use
-        // (content-hashed filename => cache-first is always safe).
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Take control on first install (offline right away); later updates still
+        // wait and are activated from the Home screen (src/lib/pwa.ts).
+        clientsClaim: true,
+        // Everything, including the 3D model (content-hashed), is precached so
+        // the app works offline after the first visit. The runtime rule is a
+        // fallback for any .glb not in the precache manifest.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,glb}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {

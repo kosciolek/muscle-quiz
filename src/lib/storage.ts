@@ -40,15 +40,29 @@ export function isAppData(x: unknown): x is AppData {
   return d.v === 1 && typeof d.cards === 'object' && typeof d.settings === 'object' && typeof d.history === 'object'
 }
 
+/** Fill in defaults and drop invalid settings (old saves, imported files). */
+export function normalizeData(parsed: AppData, fallbackLang: Lang): AppData {
+  const def = defaultData(fallbackLang)
+  const s = { ...def.settings, ...parsed.settings }
+  return {
+    ...def,
+    ...parsed,
+    settings: {
+      lang: s.lang === 'pl' || s.lang === 'en' ? s.lang : def.settings.lang,
+      theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : def.settings.theme,
+      newPerDay: Number.isFinite(s.newPerDay) && s.newPerDay >= 1 ? Math.min(30, Math.round(s.newPerDay)) : def.settings.newPerDay,
+    },
+    history: parsed.history ?? {},
+    introduced: parsed.introduced ?? {},
+  }
+}
+
 export function loadData(fallbackLang: Lang, storage: Pick<Storage, 'getItem'> = localStorage): AppData {
   try {
     const raw = storage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (isAppData(parsed)) {
-        const def = defaultData(fallbackLang)
-        return { ...def, ...parsed, settings: { ...def.settings, ...parsed.settings }, introduced: parsed.introduced ?? {} }
-      }
+      if (isAppData(parsed)) return normalizeData(parsed, fallbackLang)
     }
   } catch {
     // corrupted storage → start fresh (an export is the backup mechanism)
